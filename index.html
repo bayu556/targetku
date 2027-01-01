@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF4DC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>TargetKu</title>
+<meta name="claude:search" content="Aplikasi HP untuk mencatat target tahunan, bulanan, dan mingguan. Bisa menulis progres bertanggal, mengatur persen capaian, reward dan konsekuensi, serta menandai target berhasil atau gagal. Tampilan pastel dengan tombol pill dan garis tepi tebal.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Satu kolom HP: sapaan, pemilih periode, kartu target, navigasi bawah. Sengaja hanya tema terang. */
+:root{color-scheme:light;--krem:#FFF4DC;--putih:#FFFDF7;--tinta:#161412;--biru:#BFE3FF;--pink:#FFC4DA;--oranye:#FFC27A;--ungu:#DCCBFF;--hijau:#BDEBB5;--merah:#FF9C91;--garis:3px solid var(--tinta);--bayang:4px 4px 0 var(--tinta);
+--judul:'Fredoka','Trebuchet MS',system-ui,sans-serif;--isi:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--krem);color:var(--tinta);font:600 17px/1.45 var(--isi)}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--judul);margin:0;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:2rem}h2{font-size:1.45rem;margin:22px 0 12px}h3{font-size:1.3rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:var(--tinta)}
+button{cursor:pointer;min-height:52px;padding:8px 18px;border:var(--garis);border-radius:999px;background:var(--putih);box-shadow:var(--bayang);font-family:var(--judul);font-weight:600;font-size:1.05rem}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+:focus-visible{outline:4px solid #5B37C9;outline-offset:2px}
+input,select,textarea{width:100%;min-width:0;min-height:52px;padding:10px 14px;border:var(--garis);border-radius:16px;background:var(--putih)}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-weight:800;margin:14px 0 6px}
+.blue{background:var(--biru)}.pink{background:var(--pink)}.orange{background:var(--oranye)}.purple{background:var(--ungu)}.green{background:var(--hijau)}.red{background:var(--merah)}
+.card{border:var(--garis);border-radius:24px;box-shadow:var(--bayang);padding:16px;margin-bottom:18px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>*{min-width:0}
+.grow{flex:1 1 0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.sum div{border:var(--garis);border-radius:18px;text-align:center;padding:8px 2px;font-size:.9rem;font-weight:800}
+.sum b{display:block;font:700 1.7rem var(--judul)}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:4px 6px 8px 2px}
+.chips button{flex:none;border-radius:18px;font-size:.95rem}
+[aria-pressed="true"],[aria-current="page"]{background:var(--tinta)!important;color:var(--putih)}
+.tag{display:inline-block;border:2px solid var(--tinta);border-radius:999px;background:var(--putih);padding:1px 12px;font-size:.9rem;font-weight:800}
+.dates{margin:8px 0;font-weight:800}
+.box{background:var(--putih);border:2px solid var(--tinta);border-radius:16px;padding:8px 12px;margin-top:8px;white-space:pre-wrap}
+.box small{display:block;font-weight:800;font-size:.85rem}
+.bar{height:24px;border:var(--garis);border-radius:999px;background:var(--putih);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--tinta)}
+.pct{font:700 2rem var(--judul);font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--tinta);min-height:44px}
+.acts{margin-top:14px}
+.acts button{flex:1 1 40%}
+details{margin-top:12px}
+summary{cursor:pointer;font:600 1.1rem var(--judul);min-height:48px;display:flex;align-items:center;justify-content:space-between;border:var(--garis);border-radius:999px;background:var(--putih);padding:4px 18px}
+summary::after{content:"▾"}details[open] summary::after{content:"▴"}
+.note{display:flex;gap:8px;align-items:flex-start}
+.note span{flex:1;min-width:0}
+.note button{min-height:44px;padding:2px 12px;font-size:.9rem;box-shadow:none}
+.stat{background:var(--putih);border:var(--garis);border-radius:20px;padding:12px;margin-top:12px}
+.stat .sum{margin-top:8px;gap:6px}
+.stat .sum div{font-size:clamp(.72rem,3.6vw,.9rem);overflow-wrap:normal}
+button{overflow-wrap:normal}
+.acts button{padding-inline:8px}
+.big{font:700 3rem/1.1 var(--judul);font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:26px 16px}.empty button{margin-top:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--krem);border-top:var(--garis);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:6px;max-width:520px;margin:0 auto}
+nav button{min-width:0;padding:4px 0;font-size:clamp(.72rem,3.6vw,.9rem);border-radius:18px;box-shadow:none}
+.veil{position:fixed;inset:0;background:rgba(22,20,18,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--krem);border:var(--garis);border-bottom:0;border-radius:28px 28px 0 0;width:100%;max-width:520px;max-height:92%;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.err{background:var(--merah);border:var(--garis);border-radius:16px;padding:8px 14px;margin-top:14px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;z-index:30;background:var(--tinta);color:var(--putih);border-radius:18px;padding:12px 16px;text-align:center}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="card purple">
+    <h1>Halo, Tuan muda!</h1>
+    <p id="today"></p>
+    <div class="sum" id="sum"></div>
+  </header>
+  <div id="warn" class="card red" hidden></div>
+  <div id="update" class="card orange" hidden><p>Versi baru sudah tersedia.</p><button data-a="reload">Muat ulang</button></div>
+  <main id="main"></main>
+</div>
+<nav aria-label="Menu utama"><div id="nav"></div></nav>
+<div id="modal"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+const APP_VERSION = '1.1.0';
+const KEY = 'targetku.v1'; // jangan diganti saat update, data pengguna ada di sini
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const TIPE = {tahunan:'Tahunan', bulanan:'Bulanan', mingguan:'Mingguan'};
+const MIN_Y = 2026, MAX_Y = 2050;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const tgl = s => { const d = toDate(s); return d.getDate()+' '+BULAN[d.getMonth()].slice(0,3)+' '+d.getFullYear(); };
+const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const monday = d => addDays(d, -((d.getDay()+6)%7));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let goals = [], storageOk = true;
+function clean(list){
+  const isD = s => typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  return list.filter(g => g && TIPE[g.tipe] && isD(g.mulai) && isD(g.selesai)).map(g => ({
+    id: String(g.id||uid()).replace(/[^a-z0-9]/gi,''), tipe:g.tipe, judul:String(g.judul||'Tanpa judul'),
+    kategori: g.kategori==='Pendapatan'?'Pendapatan':'Skill', mulai:g.mulai, selesai:g.selesai,
+    reward:String(g.reward||''), konsekuensi:String(g.konsekuensi||''),
+    persen: Math.min(100, Math.max(0, Math.round(Number(g.persen))||0)),
+    status: ['berhasil','gagal'].includes(g.status)?g.status:'aktif',
+    ditutup: isD(g.ditutup)?g.ditutup:'',
+    catatan: (Array.isArray(g.catatan)?g.catatan:[]).filter(n=>n&&isD(n.tgl)).map(n=>({id:String(n.id||uid()).replace(/[^a-z0-9]/gi,''), tgl:n.tgl, teks:String(n.teks||'')}))
+  }));
+}
+function warn(t){ $('warn').textContent = t; $('warn').hidden = false; }
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch(e){ storageOk=false; warn('Penyimpanan di browser ini diblokir (mungkin mode privat). Data akan hilang saat ditutup.'); return; }
+  if(!raw) return;
+  try { goals = clean(JSON.parse(raw).goals); }
+  catch(e){
+    try { localStorage.setItem(KEY+'.rusak', raw); } catch(_){}
+    warn('Data lama tidak bisa dibaca. Salinannya disimpan. Pulihkan dari file cadangan kalau ada.');
+  }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({v:1, goals})); }
+  catch(e){ if(storageOk) toast('Gagal menyimpan. Penyimpanan penuh atau diblokir.'); }
+}
+
+const now = new Date();
+const clampY = y => Math.min(MAX_Y, Math.max(MIN_Y, y));
+const view = {tab:'tahunan', y:clampY(now.getFullYear()), m:now.getMonth(), w:iso(monday(now)), open:new Set()};
+
+function weeksOfMonth(){
+  const out = [], last = new Date(view.y, view.m+1, 0);
+  for(let d = monday(new Date(view.y, view.m, 1)); d <= last; d = addDays(d,7)) out.push(d);
+  return out;
+}
+function range(){
+  if(view.tab==='tahunan') return [view.y+'-01-01', view.y+'-12-31'];
+  if(view.tab==='bulanan') return [iso(new Date(view.y,view.m,1)), iso(new Date(view.y,view.m+1,0))];
+  const ws = weeksOfMonth();
+  if(!ws.some(d => iso(d)===view.w)){
+    const cur = iso(monday(now));
+    view.w = ws.some(d=>iso(d)===cur) ? cur : iso(ws[0]);
+  }
+  return [view.w, iso(addDays(toDate(view.w),6))];
+}
+
+function card(g){
+  const color = g.status==='berhasil'?'green' : g.status==='gagal'?'red' : {tahunan:'blue',bulanan:'pink',mingguan:'orange'}[g.tipe];
+  const today = iso(new Date());
+  const left = Math.round((toDate(g.selesai)-toDate(today))/864e5);
+  const waktu = g.status!=='aktif' ? (g.status==='berhasil'?'Diraih':'Gagal')+(g.ditutup?' pada '+tgl(g.ditutup):'')
+    : today<g.mulai ? 'Belum mulai' : left<0 ? 'Waktu habis, tandai hasilnya' : left===0 ? 'Hari terakhir' : 'Sisa '+left+' hari';
+  const reward = `<div class="box"><small>${g.status==='berhasil'?'Reward yang didapat':'Reward kalau tercapai'}</small>${esc(g.reward)||'-'}</div>`;
+  const kons = `<div class="box"><small>${g.status==='gagal'?'Konsekuensi yang harus dijalani':'Konsekuensi kalau gagal'}</small>${esc(g.konsekuensi)||'-'}</div>`;
+  const notes = [...g.catatan].sort((a,b)=>b.tgl.localeCompare(a.tgl));
+  return `<article class="card ${color}" data-id="${g.id}">
+    <div class="row"><span class="tag">${esc(g.kategori)}</span><span class="tag">${TIPE[g.tipe]}</span></div>
+    <h3 style="margin-top:8px">${esc(g.judul)}</h3>
+    <p class="dates">${tgl(g.mulai)} – ${tgl(g.selesai)}<br>${waktu}</p>
+    ${g.status==='aktif' ? `<div class="row"><span class="pct">${g.persen}%</span><span>tercapai</span></div>
+    <div class="bar"><i style="width:${g.persen}%"></i></div>` : g.status==='gagal' ? `<p>Progres terakhir: ${g.persen}%</p>` : ''}
+    ${g.status==='aktif' ? `<div class="row">
+      <button data-a="step" data-n="-5" aria-label="Kurangi 5 persen">−5</button>
+      <input class="grow" type="range" min="0" max="100" value="${g.persen}" id="r-${g.id}" aria-label="Persen pencapaian">
+      <button data-a="step" data-n="5" aria-label="Tambah 5 persen">+5</button></div>` : ''}
+    ${g.status==='berhasil' ? reward : g.status==='gagal' ? kons : reward+kons}
+    <details ${view.open.has(g.id)?'open':''}><summary>Catatan progres (${notes.length})</summary>
+      ${notes.map(n=>`<div class="box note"><span><small>${tgl(n.tgl)}</small>${esc(n.teks)}</span><button data-a="delnote" data-n="${n.id}">Hapus</button></div>`).join('')}
+      <label for="d-${g.id}">Tanggal catatan</label><input type="date" id="d-${g.id}" value="${today}" min="${MIN_Y}-01-01" max="${MAX_Y}-12-31">
+      <label for="t-${g.id}">Progres hari itu</label><textarea id="t-${g.id}" placeholder="Contoh: selesai modul 2"></textarea>
+      <div class="row acts"><button data-a="addnote">Simpan catatan</button></div>
+    </details>
+    <div class="row acts">
+      ${g.status==='aktif' ? `<button class="green" data-a="win">Berhasil</button><button class="red" data-a="lose">Gagal</button>`
+        : `<button style="flex-basis:100%" data-a="reopen">Kembalikan ke aktif</button>`}
+      <button data-a="edit">Edit</button><button data-a="del">Hapus</button>
+    </div>
+  </article>`;
+}
+
+function stats(title, list){
+  const w = list.filter(g=>g.status==='berhasil').length, l = list.filter(g=>g.status==='gagal').length;
+  const p = w+l ? Math.round(w/(w+l)*100) : null;
+  return `<div class="stat"><h3>${title}</h3>
+    <p><span class="big">${p===null?'–':p+'%'}</span> keberhasilan</p>
+    <div class="bar" aria-hidden="true"><i style="width:${p||0}%"></i></div>
+    <div class="sum"><div class="green">Berhasil<b>${w}</b></div><div class="red">Gagal<b>${l}</b></div><div class="blue">Selesai<b>${w+l}</b></div></div></div>`;
+}
+
+function periodPicker(){
+  let h = `<div class="row" style="margin-bottom:12px">
+    <select class="grow" id="selY" aria-label="Tahun">${Array.from({length:MAX_Y-MIN_Y+1},(_,i)=>MIN_Y+i).map(y=>`<option ${y===view.y?'selected':''}>${y}</option>`).join('')}</select>
+    ${view.tab!=='tahunan' ? `<select class="grow" id="selM" aria-label="Bulan">${BULAN.map((b,i)=>`<option value="${i}" ${i===view.m?'selected':''}>${b}</option>`).join('')}</select>`:''}</div>`;
+  const [a,b] = range();
+  if(view.tab==='mingguan') h += `<div class="chips">${weeksOfMonth().map(d=>{const e=addDays(d,6);return `<button data-a="week" data-n="${iso(d)}" aria-pressed="${iso(d)===view.w}">${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)} – ${e.getDate()} ${BULAN[e.getMonth()].slice(0,3)}</button>`}).join('')}</div>`;
+  return h + `<p class="dates">${tgl(a)} – ${tgl(b)}</p>`;
+}
+
+function render(){
+  const t = new Date();
+  $('today').textContent = HARI[t.getDay()]+', '+t.getDate()+' '+BULAN[t.getMonth()]+' '+t.getFullYear();
+  const count = s => goals.filter(g=>g.status===s).length;
+  $('sum').innerHTML = `<div class="blue">Aktif<b>${count('aktif')}</b></div><div class="green">Berhasil<b>${count('berhasil')}</b></div><div class="red">Gagal<b>${count('gagal')}</b></div>`;
+  $('nav').innerHTML = [...Object.entries(TIPE),['capaian','Pencapaian']].map(([k,v])=>`<button data-a="tab" data-n="${k}" ${view.tab===k?'aria-current="page"':''}>${v}</button>`).join('');
+  $('sum').hidden = view.tab==='capaian';
+  let h = '';
+  if(view.tab==='capaian'){
+    h += `<section class="card purple"><h2 style="margin:0">Ringkasan pencapaian</h2>
+      ${stats('Semua target', goals)}
+      ${stats('Skill', goals.filter(g=>g.kategori==='Skill'))}
+      ${stats('Pendapatan', goals.filter(g=>g.kategori==='Pendapatan'))}
+      <p style="margin-top:12px">Persen dihitung dari target yang sudah ditandai Berhasil atau Gagal. Target yang masih aktif belum dihitung.</p></section>`;
+    for(const [s,title,none] of [['berhasil','Target yang diraih','Belum ada target yang berhasil. Tekan tombol Berhasil di kartu target setelah tercapai.'],['gagal','Target yang gagal','Tidak ada target yang gagal.']]){
+      const list = goals.filter(g=>g.status===s).sort((a,b)=>b.ditutup.localeCompare(a.ditutup));
+      h += `<h2 class="card ${s==='berhasil'?'green':'red'}">${title} (${list.length})</h2>` + (list.map(card).join('') || `<p class="card empty">${none}</p>`);
+    }
+    h += `<section class="card purple"><h3>Cadangan data</h3><p>Simpan file cadangan sesekali, supaya data aman kalau ganti HP atau data browser terhapus.</p>
+      <div class="row acts"><button data-a="export">Simpan cadangan</button><button data-a="import">Pulihkan</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden></section><p style="text-align:center">Versi ${APP_VERSION}</p>`;
+  } else {
+    const picker = periodPicker(), [a,b] = range();
+    const list = goals.filter(g=>g.tipe===view.tab && g.mulai<=b && g.selesai>=a).sort((x,y)=>(x.status!=='aktif')-(y.status!=='aktif') || x.selesai.localeCompare(y.selesai));
+    h = picker + `<div class="row" style="margin-bottom:18px"><button class="purple grow" data-a="new">+ Target ${TIPE[view.tab].toLowerCase()}</button></div>`
+      + (list.map(card).join('') || `<div class="card empty ${{tahunan:'blue',bulanan:'pink',mingguan:'orange'}[view.tab]}"><h3>Belum ada target di periode ini</h3><p>Tekan tombol di atas untuk membuat target.</p>${goals.length?'':'<button data-a="sample">Isi contoh dulu</button>'}</div>`);
+  }
+  $('main').innerHTML = h;
+}
+
+let toastTimer;
+function toast(t){ $('toast').textContent=t; $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').hidden=true, 3000); }
+let onYes = null;
+function closeModal(){ $('modal').innerHTML=''; onYes=null; document.body.style.overflow=''; }
+function openModal(html){ $('modal').innerHTML = `<div class="veil"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`; document.body.style.overflow='hidden'; }
+function ask(title, text, label, cls, fn){
+  openModal(`<h2 style="margin-top:0">${esc(title)}</h2><p class="box">${esc(text)}</p><div class="row acts"><button data-a="close">Batal</button><button class="${cls}" data-a="yes">${label}</button></div>`);
+  onYes = fn;
+}
+function form(g){
+  let [a,b] = range();
+  const d = g || {tipe:view.tab, judul:'', kategori:'Skill', mulai:a<MIN_Y+'-01-01'?MIN_Y+'-01-01':a, selesai:b>MAX_Y+'-12-31'?MAX_Y+'-12-31':b, reward:'', konsekuensi:''};
+  openModal(`<h2 style="margin-top:0">${g?'Edit target':'Target baru'}</h2>
+  <form id="form" data-id="${g?g.id:''}" novalidate>
+    <label for="f-judul">Judul</label><input id="f-judul" value="${esc(d.judul)}" placeholder="Contoh: Lancar bahasa Inggris">
+    <label for="f-tipe">Jenis target</label><select id="f-tipe">${Object.entries(TIPE).map(([k,v])=>`<option value="${k}" ${d.tipe===k?'selected':''}>${v}</option>`).join('')}</select>
+    <label for="f-kat">Kategori</label><select id="f-kat">${['Skill','Pendapatan'].map(k=>`<option ${d.kategori===k?'selected':''}>${k}</option>`).join('')}</select>
+    <label for="f-mulai">Tanggal mulai</label><input type="date" id="f-mulai" value="${d.mulai}" min="${MIN_Y}-01-01" max="${MAX_Y}-12-31">
+    <label for="f-selesai">Tanggal selesai</label><input type="date" id="f-selesai" value="${d.selesai}" min="${MIN_Y}-01-01" max="${MAX_Y}-12-31">
+    <label for="f-reward">Reward kalau tercapai</label><textarea id="f-reward" placeholder="Contoh: beli sepatu baru">${esc(d.reward)}</textarea>
+    <label for="f-kons">Konsekuensi kalau gagal</label><textarea id="f-kons" placeholder="Contoh: tidak jajan kopi 2 minggu">${esc(d.konsekuensi)}</textarea>
+    <p class="err" id="f-err" role="alert" hidden></p>
+    <div class="row acts"><button type="button" data-a="close">Batal</button><button class="green" type="submit">Simpan</button></div>
+  </form>`);
+}
+function submit(e){
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const d = {judul:v('f-judul'), tipe:v('f-tipe'), kategori:v('f-kat'), mulai:v('f-mulai'), selesai:v('f-selesai'), reward:v('f-reward'), konsekuensi:v('f-kons')};
+  const lo = MIN_Y+'-01-01', hi = MAX_Y+'-12-31';
+  const err = !d.judul ? 'Judul belum diisi.' : !d.mulai||!d.selesai ? 'Isi tanggal mulai dan tanggal selesai.'
+    : d.mulai<lo||d.selesai>hi ? 'Tanggal harus antara tahun '+MIN_Y+' dan '+MAX_Y+'.' : d.selesai<d.mulai ? 'Tanggal selesai tidak boleh sebelum tanggal mulai.' : '';
+  if(err){ $('f-err').textContent=err; $('f-err').hidden=false; return; }
+  const old = goals.find(g=>g.id===e.target.dataset.id);
+  if(old) Object.assign(old,d); else goals.push({id:uid(), persen:0, status:'aktif', ditutup:'', catatan:[], ...d});
+  if(view.tab!=='capaian'){
+    // pindah ke periode target supaya langsung terlihat
+    const [a,b] = range();
+    view.tab = d.tipe;
+    const s = toDate(d.mulai>a || d.selesai<a ? d.mulai : a);
+    view.y = s.getFullYear(); view.m = s.getMonth(); view.w = iso(monday(s));
+  }
+  save(); closeModal(); render(); toast('Target disimpan');
+}
+
+function sample(){
+  const y=view.y, t=new Date(), m=iso(monday(t)), me=iso(addDays(monday(t),6));
+  const mk = (tipe,judul,kategori,mulai,selesai,reward,konsekuensi,persen) => ({id:uid(),tipe,judul,kategori,mulai,selesai,reward,konsekuensi,persen,status:'aktif',ditutup:'',catatan:[]});
+  goals.push(mk('tahunan','(Contoh) Tabungan usaha Rp50 juta','Pendapatan',y+'-01-01',y+'-12-31','Liburan ke Bali','Tunda ganti HP setahun',5),
+    mk('bulanan','(Contoh) Selesaikan kursus desain','Skill',iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(new Date(t.getFullYear(),t.getMonth()+1,0)),'Beli buku baru','Tidak main game seminggu',20),
+    mk('mingguan','(Contoh) Latihan mengetik 5 hari','Skill',m,me,'Makan enak di akhir pekan','Bersih-bersih rumah',40));
+  save(); render();
+}
+
+let downloads;
+if(window.claude?.use) window.claude.use('downloads').then(d=>downloads=d).catch(()=>{});
+async function exportData(){
+  const data = JSON.stringify({v:1, goals}, null, 1), filename = 'cadangan-targetku-'+iso(new Date())+'.json';
+  try {
+    if(window.claude){
+      if(!downloads){ toast('Simpan file tidak tersedia di tampilan ini.'); return; }
+      await downloads.save({filename, data});
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data],{type:'application/json'}));
+      a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    }
+  } catch(e){ toast('Cadangan belum tersimpan.'); }
+}
+function importData(file){
+  const r = new FileReader();
+  r.onload = () => {
+    let list;
+    try { list = clean(JSON.parse(r.result).goals); } catch(e){ toast('File ini bukan cadangan TargetKu.'); return; }
+    ask('Pulihkan cadangan?', `${list.length} target dari file akan menggantikan ${goals.length} target yang ada sekarang.`, 'Pulihkan', 'orange', ()=>{ goals=list; save(); render(); toast('Data dipulihkan'); });
+  };
+  r.readAsText(file);
+}
+
+document.addEventListener('click', e => {
+  const sum = e.target.closest('summary');
+  if(sum){ const id = sum.closest('[data-id]').dataset.id; sum.parentElement.open ? view.open.delete(id) : view.open.add(id); return; }
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a, n = b.dataset.n;
+  const g = goals.find(x=>x.id===b.closest('[data-id]')?.dataset.id);
+  if(a==='tab'){ view.tab=n; render(); scrollTo(0,0); }
+  else if(a==='week'){ view.w=n; render(); }
+  else if(a==='new') form();
+  else if(a==='edit') form(g);
+  else if(a==='close') closeModal();
+  else if(a==='yes'){ const f=onYes; closeModal(); f&&f(); }
+  else if(a==='sample') sample();
+  else if(a==='reload') location.reload();
+  else if(a==='export') exportData();
+  else if(a==='import') $('file').click();
+  else if(a==='step'){ g.persen=Math.min(100,Math.max(0,g.persen+Number(n))); save(); render(); }
+  else if(a==='addnote'){
+    const teks=$('t-'+g.id).value.trim(), d=$('d-'+g.id).value;
+    if(!teks||!d){ toast('Isi tanggal dan tulisan progresnya dulu.'); return; }
+    g.catatan.push({id:uid(), tgl:d, teks}); view.open.add(g.id); save(); render(); toast('Catatan disimpan');
+  }
+  else if(a==='delnote') ask('Hapus catatan?', g.catatan.find(c=>c.id===n).teks, 'Hapus', 'red', ()=>{ g.catatan=g.catatan.filter(c=>c.id!==n); save(); render(); });
+  else if(a==='del') ask('Hapus target ini?', g.judul+'\nCatatan progresnya ikut terhapus dan tidak bisa dikembalikan.', 'Hapus', 'red', ()=>{ goals=goals.filter(x=>x!==g); save(); render(); toast('Target dihapus'); });
+  else if(a==='win'||a==='lose'){
+    const win=a==='win';
+    ask(win?'Tandai berhasil?':'Tandai gagal?', (win?'Reward kamu: ':'Konsekuensi kamu: ')+((win?g.reward:g.konsekuensi)||'-'), win?'Berhasil':'Gagal', win?'green':'red', ()=>{
+      g.status=win?'berhasil':'gagal'; g.ditutup=iso(new Date()); if(win) g.persen=100; save(); render(); toast(win?'Selamat, target tercapai! Masuk halaman Pencapaian.':'Masuk daftar gagal. Coba lagi ya.');
+    });
+  }
+  else if(a==='reopen'){ g.status='aktif'; g.ditutup=''; save(); render(); toast('Target aktif lagi'); }
+});
+document.addEventListener('submit', submit);
+document.addEventListener('input', e => {
+  if(e.target.type!=='range') return;
+  const c=e.target.closest('[data-id]'); c.querySelector('.pct').textContent=e.target.value+'%'; c.querySelector('.bar i').style.width=e.target.value+'%';
+});
+document.addEventListener('change', e => {
+  const el=e.target;
+  if(el.type==='range'){ const g=goals.find(x=>x.id===el.closest('[data-id]').dataset.id); g.persen=Number(el.value); save(); }
+  else if(el.id==='selY'){ view.y=Number(el.value); render(); }
+  else if(el.id==='selM'){ view.m=Number(el.value); render(); }
+  else if(el.id==='file' && el.files[0]){ importData(el.files[0]); el.value=''; }
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+addEventListener('storage', e => { if(e.key===KEY){ load(); render(); } });
+
+load(); render();
+
+// Khusus versi hosting (PWA): cek versi baru. Di pratinjau artifact bagian ini dilewati.
+if(!window.claude && location.protocol==='https:'){
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const cek = () => fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/const APP_VERSION = '([^']+)'/); if(m && m[1]!==APP_VERSION) $('update').hidden=false;
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cek(); });
+  cek();
+}
+</script>
+
+</body>
+</html>
